@@ -8,7 +8,7 @@ int main(void){
         This file basically is used to showcase everything this library can do!
     */
 
-    LOGGER log = {.name="app", .path="log/logfile.log"};
+    LOGGER log = {.name="app", .path="log/logfile.log", .format="[//level] log from [//name]: //msg"};
 
     printf("Logger name: %s\n", log.name);
     printf("Logger path: %s\n", log.path);
@@ -21,11 +21,11 @@ int main(void){
         return EXIT_FAILURE;
     }
 
-    append_logger(log, "A basic message sent to the logfile");
+    append_logger(log, "INFO", "A basic message sent to the logfile");
 
     for (size_t i = 0; i < 20; i++)
     {
-        append_logger(log, "The value of 'i' is %lu", i);
+        append_logger(log, "INFO", "The value of 'i' is %lu", i);
     }
     
 

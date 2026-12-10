@@ -18,7 +18,7 @@
         a custom logging file initializer that sets up everything for it
         a log appender
         a hidden function that runs on every log appender that checks the time 
-        and handles rotations, backlogging, and many others
+            and handles rotations, backlogging, and many others
 */
 #include <errno.h>
 #include <stdio.h>
@@ -97,7 +97,7 @@ int log_initializer(LOGGER *logtype) {
     }
 
     if (!logtype->format)
-        logtype->format = "[//name]: //msg";
+        logtype->format = "[//level] [//name]: //msg";
 
     return EXIT_SUCCESS;
 }
@@ -121,11 +121,12 @@ static char *_format_user_msg(const char *msg, va_list args) {
     return buf;
 }
 
-static char *_apply_log_format(const char *fmt, const char *name, const char *user_msg) {
+static char *_apply_log_format(const char *fmt, const char *name, const char *user_msg, const char *log_level) {
     const char *safe_name = name ? name : "";
     const char *safe_msg  = user_msg ? user_msg : "";
+    const char *safe_level = log_level ? log_level : "INFO";
 
-    size_t cap = strlen(fmt) + strlen(safe_name) + strlen(safe_msg) + 1;
+    size_t cap = strlen(fmt) + strlen(safe_name) + strlen(safe_msg) + strlen(safe_level) + 1;
     
     char *out = malloc(cap);
     if (!out) {
@@ -149,6 +150,13 @@ static char *_apply_log_format(const char *fmt, const char *name, const char *us
             pos += len;
             p += 5;
         } 
+        else if (strncmp(p, "//level", 7) == 0) {
+            size_t len = strlen(safe_level);
+            memcpy(out + pos, safe_level, len);
+            pos += len;
+            p += 7;
+        }
+        
         else {
             out[pos++] = *p++;
         }
@@ -159,7 +167,7 @@ static char *_apply_log_format(const char *fmt, const char *name, const char *us
 }
 
 /*Adds a new log entry into the logfile*/
-int append_logger(LOGGER logtype, const char *msg, ...) {
+int append_logger(LOGGER logtype,const char *log_level, const char *msg, ...) {
     if (!msg) {
         fprintf(stderr, "required fields not filled\n");
         return EXIT_FAILURE;
@@ -169,7 +177,7 @@ int append_logger(LOGGER logtype, const char *msg, ...) {
         return EXIT_FAILURE;
     }
 
-    const char *fmt = logtype.format ? logtype.format : "[//name]: //msg";
+    const char *fmt = logtype.format ? logtype.format : "[//level] [//name]: //msg";
 
     va_list args;
     va_start(args, msg);
@@ -180,7 +188,7 @@ int append_logger(LOGGER logtype, const char *msg, ...) {
         return EXIT_FAILURE;
     }
 
-    char *final_line = _apply_log_format(fmt, logtype.name, user_msg);
+    char *final_line = _apply_log_format(fmt, logtype.name, user_msg, log_level);
     free(user_msg);
 
     if (!final_line) {

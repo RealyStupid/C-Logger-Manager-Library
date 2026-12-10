@@ -13,7 +13,7 @@ typedef struct {
 int log_initializer(LOGGER *logtype);
 
 /*Adds a new log entry into the logfile*/
-int append_logger(LOGGER logtype, char *msg, ...);
+int append_logger(LOGGER logtype,const char *log_level, const char *msg, ...);
 
 /*Close the file and remove the _logfile value by turning it to NULL*/
 int log_close(LOGGER *logtype);

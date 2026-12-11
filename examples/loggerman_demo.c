@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "../src/loggerman.h"
+#include "../include/loggerman.h"
 
 int main(void){
     /*
@@ -8,12 +8,19 @@ int main(void){
         This file basically is used to showcase everything this library can do!
     */
 
+    // this is how you would initialize the logger
+    // the `format=...` is a string a custom way to setup each message in your logs
+    // Available format options:
+    //      `//level` To display the log level
+    //      `//name`  To display the name variable
+    //      `//msg`   To display the actual message you want sent to the logfile (after formating)
+    
     LOGGER log = {.name="app", .path="log/logfile.log", .format="[//level] log from [//name]: //msg"};
 
     printf("Logger name: %s\n", log.name);
     printf("Logger path: %s\n", log.path);
 
-    printf("Begining the logging, from now on everything will be put inside it\n");
+    printf("Begining the logging, from now on everything will be put inside the logfile: %s\n", log.path);
 
     // we initialize the logger
     if(log_initializer(&log)){
@@ -21,13 +28,20 @@ int main(void){
         return EXIT_FAILURE;
     }
 
-    append_logger(log, "INFO", "A basic message sent to the logfile");
+    // this is how we append to the logger, note that `INFO` is an ENUM
+    append_logger(log, INFO, "A basic message sent to the logfile");
 
-    for (size_t i = 0; i < 20; i++)
+    append_logger(log, INFO, "----------------------------------------------------------------------");
+    for (size_t i = 0; i < 10; i++)
     {
-        append_logger(log, "INFO", "The value of 'i' is %lu", i);
+        append_logger(log, INFO, "The value of 'i' is %lu", i);
     }
-    
+    append_logger(log, INFO, "----------------------------------------------------------------------");
+
+    append_logger(log, INFO, "Of course we can do more then just a basic 'info' log");
+    append_logger(log, WARNING, "   Im warning you man don't try to debug nothing");
+    append_logger(log, DEBUG, "     Man no mater what i try i just cant get this debuged");
+    append_logger(log, ERROR, "     Atempting to debug aint working :<");
 
     log_close(&log);
 }

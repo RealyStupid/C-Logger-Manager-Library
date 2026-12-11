@@ -35,6 +35,8 @@ typedef struct
     FILE *_logfile;
 } LOGGER;
 
+enum LogLevel {INFO, DEBUG, WARNING, ERROR};
+
 /*Initializer for the logging file and validate that all variables are true and set _logfile to the new file*/
 int _validator(LOGGER logtype){
     if(!logtype.name || !logtype.path)
@@ -165,9 +167,19 @@ static char *_apply_log_format(const char *fmt, const char *name, const char *us
     out[pos] = '\0';
     return out;
 }
+char *_solve_log_level(enum LogLevel log_level){
+    switch (log_level)
+    {
+        case INFO:      return "INFO";
+        case DEBUG:   return "DEBUG";
+        case WARNING: return "WARNING";
+        case ERROR:   return "ERROR";
+        default:      return "UNKNOWN";
+    }
+}
 
 /*Adds a new log entry into the logfile*/
-int append_logger(LOGGER logtype,const char *log_level, const char *msg, ...) {
+int append_logger(LOGGER logtype,const enum LogLevel log_level, const char *msg, ...) {
     if (!msg) {
         fprintf(stderr, "required fields not filled\n");
         return EXIT_FAILURE;
@@ -176,6 +188,8 @@ int append_logger(LOGGER logtype,const char *log_level, const char *msg, ...) {
         fprintf(stderr, "logger has not been initialized yet\n");
         return EXIT_FAILURE;
     }
+
+    char *_log_level = _solve_log_level(log_level);
 
     const char *fmt = logtype.format ? logtype.format : "[//level] [//name]: //msg";
 
@@ -188,7 +202,7 @@ int append_logger(LOGGER logtype,const char *log_level, const char *msg, ...) {
         return EXIT_FAILURE;
     }
 
-    char *final_line = _apply_log_format(fmt, logtype.name, user_msg, log_level);
+    char *final_line = _apply_log_format(fmt, logtype.name, user_msg, _log_level);
     free(user_msg);
 
     if (!final_line) {

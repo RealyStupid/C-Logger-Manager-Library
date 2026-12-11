@@ -35,7 +35,7 @@ typedef struct
     FILE *_logfile;
 } LOGGER;
 
-enum LogLevel {INFO, DEBUG, WARNING, ERROR};
+enum LogLevel {INFO, DEBUG, WARNING, ERROR, PERROR};
 
 /*Initializer for the logging file and validate that all variables are true and set _logfile to the new file*/
 int _validator(LOGGER logtype){
@@ -167,19 +167,42 @@ static char *_apply_log_format(const char *fmt, const char *name, const char *us
     out[pos] = '\0';
     return out;
 }
+
 char *_solve_log_level(enum LogLevel log_level){
     switch (log_level)
     {
-        case INFO:      return "INFO";
+        case INFO:    return "INFO";
         case DEBUG:   return "DEBUG";
         case WARNING: return "WARNING";
         case ERROR:   return "ERROR";
+        case PERROR:  return "ERROR";
         default:      return "UNKNOWN";
     }
 }
 
+// perror handling
+static char *_attach_errno_msg(const char *user_msg, int err_num){
+    const char *err_str = strerror(err_num);
+
+    if (!err_str)
+    {
+        err_str = "Unknown error";
+    }
+
+    int needed = snprintf(NULL, 0, "%s: %s", user_msg, err_str);
+    if(needed < 0) return NULL;
+
+    char *combined = malloc((size_t)needed + 1);
+    if(!combined) return NULL;
+
+    snprintf(combined, (size_t)needed + 1, "%s: %s", user_msg, err_str);
+    return combined;
+}
+
 /*Adds a new log entry into the logfile*/
 int append_logger(LOGGER logtype,const enum LogLevel log_level, const char *msg, ...) {
+    int saved_errno = errno;
+    
     if (!msg) {
         fprintf(stderr, "required fields not filled\n");
         return EXIT_FAILURE;
@@ -200,6 +223,15 @@ int append_logger(LOGGER logtype,const enum LogLevel log_level, const char *msg,
 
     if (!user_msg) {
         return EXIT_FAILURE;
+    }
+
+    if (log_level == PERROR) {
+        char *with_err = _attach_errno_msg(user_msg, saved_errno);
+        free(user_msg);
+        if (!with_err) {
+            return EXIT_FAILURE;
+        }
+        user_msg = with_err;
     }
 
     char *final_line = _apply_log_format(fmt, logtype.name, user_msg, _log_level);
@@ -228,9 +260,10 @@ int log_close(LOGGER *logtype){
         return EXIT_FAILURE;
     }
     
-    fclose(logtype->_logfile);
-
-    logtype->_logfile = NULL;
+    if (logtype->_logfile) {
+        fclose(logtype->_logfile);
+        logtype->_logfile = NULL;
+    }
 
     return EXIT_SUCCESS;
 }

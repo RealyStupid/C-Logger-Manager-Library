@@ -42,5 +42,18 @@ int main(void){
     append_logger(log, DEBUG, "     Man no mater what i try i just cant get this debuged");
     append_logger(log, ERROR, "     Atempting to debug aint working :<");
 
+    append_logger(log, INFO, "----------------------------------------------------------------------");
+
+    append_logger(log, INFO, "BUT WAIT!! we can also catch `errno` too!");
+
+    FILE *f = fopen("file_that_does_not_exist.txt", "r");
+    if (!f)
+    {
+        append_logger(log, PERROR, "Could not open %s", "file_that_does_not_exist.txt");
+    } else {
+        fclose(f);
+    }
+    
+
     log_close(&log);
 }

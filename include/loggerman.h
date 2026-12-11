@@ -10,7 +10,7 @@ typedef struct {
 } LOGGER;
 
 /*Simple ENUM to allow easy log level decloration*/
-enum LogLevel {INFO, DEBUG, WARNING, ERROR};
+enum LogLevel {INFO, DEBUG, WARNING, ERROR, PERROR};
 
 /*Initializer for the logging file and validate that all variables are true and set _logfile to the new file*/
 int log_initializer(LOGGER *logtype);

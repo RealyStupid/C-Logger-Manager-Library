@@ -7,8 +7,12 @@ a somewhat complex logger for any C project!
 ### FINISHED: A Logger State Struct (`Logger`):
 Instead of passing a raw `FILE *` around everywhere, wrap the log destination, current log level, and any extra state (like a mutex or line counter) into a struct, and allocate/initialize it through a constructor function (returning NULL on failure).
 
-### Log Levels + Filtering:
+### SOMEWHAT DONE: Log Levels + Filtering:
 Support levels like `DEBUG`, `INFO`, `WARN`, `ERROR` (for instance via an enum), and let callers set a minimum level so noisy DEBUG messages can be filtered out without changing call sites.
+
+so we have log levels but not able to filter/set a minimum level yet
+
+i'll have to work on that
 
 ### Variadic Formatting (`...` + `<stdarg.h>`):
 Keep printf-style formatting (`"loaded %zu bytes from %s"`), and route messages cleanly (`ERROR/WARN` can go to `stderr` or file depending on your design).

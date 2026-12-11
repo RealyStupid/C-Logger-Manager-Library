@@ -14,7 +14,6 @@ int main(void){
     //      `//level` To display the log level
     //      `//name`  To display the name variable
     //      `//msg`   To display the actual message you want sent to the logfile (after formating)
-    
     LOGGER log = {.name="app", .path="log/logfile.log", .format="[//level] log from [//name]: //msg"};
 
     printf("Logger name: %s\n", log.name);
